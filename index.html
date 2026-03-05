@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHOP — オンラインストア</title>
+  <title>みんなのすみか SHOP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=DM+Mono:wght@300;400&family=Unbounded:wght@300;700&display=swap" rel="stylesheet" />
   <style>
@@ -30,7 +30,7 @@
       overflow-x: hidden;
     }
 
-    /* ====== HEADER ====== */
+  
     header {
       position: sticky; top: 0; z-index: 100;
       background: rgba(13,13,13,0.92);
@@ -70,7 +70,6 @@
       font-weight: bold;
     }
 
-    /* ====== HERO ====== */
     .hero {
       border-bottom: 1px solid var(--border);
       padding: 5rem 2rem 4rem;
@@ -100,7 +99,7 @@
       line-height: 1.8;
     }
 
-    /* ====== FILTER ====== */
+ 
     .filter-bar {
       display: flex; align-items: center; gap: 1rem;
       padding: 1.2rem 2rem;
@@ -132,7 +131,7 @@
       transform: translateY(-50%); font-size: 0.65rem; pointer-events: none;
     }
 
-    /* ====== PRODUCTS ====== */
+
     .products-section { padding: 2rem; }
     .products-grid {
       display: grid;
@@ -199,7 +198,7 @@
     .add-to-cart:hover { background: var(--accent2); }
     .add-to-cart:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
 
-    /* ====== LOADING / EMPTY ====== */
+
     .loading {
       display: flex; align-items: center; justify-content: center;
       padding: 6rem; color: var(--text-muted);
@@ -219,7 +218,7 @@
       color: var(--text-muted); font-size: 0.9rem;
     }
 
-    /* ====== CART DRAWER ====== */
+
     .cart-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.7);
       z-index: 200; opacity: 0; pointer-events: none;
@@ -287,7 +286,7 @@
     }
     .checkout-btn:hover { background: var(--accent2); }
 
-    /* ====== TOAST ====== */
+
     .toast-container {
       position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
       z-index: 999; display: flex; flex-direction: column; gap: 0.5rem;
@@ -302,7 +301,7 @@
     }
     @keyframes toastIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
 
-    /* ====== FOOTER ====== */
+
     footer {
       border-top: 1px solid var(--border);
       padding: 2rem; margin-top: 4rem;
@@ -334,14 +333,14 @@
 </header>
 
 <section class="hero">
-  <p class="hero-label">// NEW COLLECTION</p>
+  <p class="hero-label">あうあう</p>
   <h1>厳選された<br>プロダクトを</h1>
   <p>シンプルで美しいオンラインストア。<br>こだわりのプロダクトをお届けします。</p>
 </section>
 
 <div class="filter-bar" id="filterBar">
   <button class="filter-btn active" onclick="filterCategory('')" data-cat="">すべて</button>
-  <!-- カテゴリは動的に追加 -->
+  <!-- カテゴリ追加あう -->
   <div class="search-wrap">
     <input type="text" id="searchInput" placeholder="商品を検索..." oninput="debounceSearch()" />
   </div>
@@ -360,7 +359,7 @@
   <p><a href="admin.html">管理者ページ</a></p>
 </footer>
 
-<!-- Cart Drawer -->
+<!-- かーと -->
 <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
 <div class="cart-drawer" id="cartDrawer">
   <div class="cart-header">
@@ -380,22 +379,22 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-  // ========= 設定 =========
+
   const API_BASE = 'https://shop-api.YOUR_SUBDOMAIN.workers.dev'; // ← WorkerのURLに変更
 
-  // ========= State =========
+
   let products = [];
   let cart = JSON.parse(localStorage.getItem('cart') || '[]');
   let currentCategory = '';
   let searchTimeout = null;
 
-  // ========= 初期化 =========
+
   window.addEventListener('DOMContentLoaded', () => {
     loadProducts();
     updateCartUI();
   });
 
-  // ========= 商品読み込み =========
+
   async function loadProducts(search = '') {
     document.getElementById('loading').style.display = 'flex';
     document.getElementById('productsGrid').style.display = 'none';
@@ -422,7 +421,7 @@
     document.getElementById('loading').style.display = 'none';
   }
 
-  // ========= 商品レンダリング =========
+
   function renderProducts() {
     const grid = document.getElementById('productsGrid');
     const empty = document.getElementById('emptyMsg');
@@ -459,11 +458,11 @@
     `).join('');
   }
 
-  // ========= カテゴリフィルター =========
+
   function renderCategories() {
     const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
     const bar = document.getElementById('filterBar');
-    // 既存のカテゴリボタン削除（最初のボタンとsearchは残す）
+
     const existing = bar.querySelectorAll('[data-cat]:not([data-cat=""])');
     existing.forEach(el => el.remove());
 
@@ -493,7 +492,7 @@
     }, 400);
   }
 
-  // ========= カート =========
+
   function addToCart(productId) {
     const product = products.find(p => p.id === productId);
     if (!product) return;
@@ -564,10 +563,10 @@
 
   function checkout() {
     if (cart.length === 0) { showToast('カートが空です'); return; }
-    showToast('決済機能は準備中です（Stripeなどを実装してください）');
+    showToast('準備中けっさいきのう');
   }
 
-  // ========= Toast =========
+
   function showToast(message) {
     const container = document.getElementById('toastContainer');
     const toast = document.createElement('div');
@@ -577,7 +576,7 @@
     setTimeout(() => toast.remove(), 3000);
   }
 
-  // ========= Util =========
+  
   function escHtml(str) {
     return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
