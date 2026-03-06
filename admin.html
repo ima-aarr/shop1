@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理パネル — SHOP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Unbounded:wght@300;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a26;
+      --border: #252535;
+      --accent: #7b6ef6;
+      --accent2: #5b4ed4;
+      --success: #5cb88a;
+      --danger: #e07070;
+      --warning: #e0a070;
+      --text: #e8e6f0;
+      --text-muted: #7070a0;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Noto Sans JP', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ====== LOGIN ====== */
+    #loginScreen {
+      min-height: 100vh; display: flex;
+      align-items: center; justify-content: center;
+      background: var(--bg);
+      background-image: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(123,110,246,0.08) 0%, transparent 70%);
+    }
+    .login-box {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 3rem; width: min(400px, 90vw);
+    }
+    .login-logo {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.85rem; letter-spacing: 0.25em;
+      color: var(--accent); margin-bottom: 0.5rem;
+    }
+    .login-box h1 {
+      font-size: 1.6rem; font-weight: 300;
+      margin-bottom: 0.5rem;
+    }
+    .login-box p {
+      font-size: 0.82rem; color: var(--text-muted); margin-bottom: 2rem;
+    }
+    .field { margin-bottom: 1.2rem; }
+    .field label {
+      display: block; font-family: 'DM Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 0.1em;
+      color: var(--text-muted); margin-bottom: 0.4rem;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 0.7rem 1rem;
+      font-family: inherit; font-size: 0.9rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+    .field textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      font-family: 'DM Mono', monospace; font-size: 0.8rem;
+      letter-spacing: 0.08em; cursor: pointer; border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent2); }
+    .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: var(--bg); }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+    .btn-ghost:hover { border-color: var(--text-muted); color: var(--text); }
+    .btn-success { background: var(--success); color: var(--bg); }
+    .btn-success:hover { opacity: 0.9; }
+    .btn-full { width: 100%; }
+    .login-error {
+      color: var(--danger); font-size: 0.8rem; margin-top: 0.5rem;
+      display: none;
+    }
+
+    /* ====== ADMIN LAYOUT ====== */
+    #adminScreen { display: none; min-height: 100vh; }
+    .admin-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(10,10,15,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 60px;
+    }
+    .admin-logo {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.8rem; letter-spacing: 0.2em; color: var(--accent);
+    }
+    .admin-nav { display: flex; gap: 1rem; align-items: center; }
+    .admin-nav a {
+      font-family: 'DM Mono', monospace; font-size: 0.75rem;
+      letter-spacing: 0.06em; color: var(--text-muted); text-decoration: none;
+    }
+    .admin-nav a:hover { color: var(--text); }
+    .logout-btn {
+      background: none; border: 1px solid var(--border);
+      color: var(--text-muted); padding: 0.3rem 0.8rem;
+      font-family: 'DM Mono', monospace; font-size: 0.72rem;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+    .admin-content { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+
+    /* ====== STATS ====== */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem; margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 1.2rem;
+    }
+    .stat-label {
+      font-family: 'DM Mono', monospace; font-size: 0.68rem;
+      letter-spacing: 0.12em; color: var(--text-muted); margin-bottom: 0.5rem;
+    }
+    .stat-value {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 1.8rem; font-weight: 300; color: var(--accent);
+    }
+
+    /* ====== ADD PRODUCT FORM ====== */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.85rem; font-weight: 300; letter-spacing: 0.15em;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+    .form-grid .full { grid-column: 1/-1; }
+    .form-card {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 1.5rem; margin-bottom: 2rem;
+    }
+
+    /* ====== PRODUCT TABLE ====== */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      font-family: 'DM Mono', monospace; font-size: 0.68rem;
+      letter-spacing: 0.12em; color: var(--text-muted);
+      text-align: left; padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 1rem; border-bottom: 1px solid var(--border);
+      font-size: 0.88rem; vertical-align: middle;
+    }
+    tr:hover td { background: var(--surface2); }
+    .td-img { width: 52px; height: 52px; object-fit: cover; background: #1a1a26; }
+    .td-name { font-weight: 500; max-width: 200px; }
+    .td-price { font-family: 'DM Mono', monospace; color: var(--accent); }
+    .td-cat {
+      font-family: 'DM Mono', monospace; font-size: 0.72rem;
+      color: var(--text-muted); white-space: nowrap;
+    }
+    .td-stock { font-family: 'DM Mono', monospace; font-size: 0.85rem; }
+    .td-stock.out { color: var(--danger); }
+    .td-actions { display: flex; gap: 0.5rem; white-space: nowrap; }
+
+    /* ====== MODAL ====== */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      z-index: 300; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      width: min(600px, 95vw); max-height: 90vh; overflow-y: auto;
+      transform: scale(0.95); transition: transform 0.25s;
+    }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: var(--surface); z-index: 1;
+    }
+    .modal-header h3 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.82rem; font-weight: 300; letter-spacing: 0.15em;
+    }
+    .modal-body { padding: 1.5rem; }
+    .modal-footer {
+      display: flex; justify-content: flex-end; gap: 0.8rem;
+      padding: 1rem 1.5rem; border-top: 1px solid var(--border);
+    }
+
+    /* ====== TOAST ====== */
+    .toast-container {
+      position: fixed; bottom: 2rem; right: 2rem;
+      z-index: 999; display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .toast {
+      background: var(--surface); border-left: 3px solid var(--accent);
+      color: var(--text); padding: 0.8rem 1.2rem;
+      font-family: 'DM Mono', monospace; font-size: 0.78rem;
+      min-width: 250px; animation: slideIn 0.3s ease;
+    }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.success { border-left-color: var(--success); }
+    @keyframes slideIn { from { opacity:0; transform: translateX(20px); } }
+
+    /* ====== SPINNER ====== */
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-row { text-align: center; padding: 3rem; color: var(--text-muted); }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .admin-content { padding: 1rem; }
+      .admin-header { padding: 0 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ====== ログイン画面 ====== -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">SHOP</div>
+    <h1>管理パネル</h1>
+    <p>管理者パスワードを入力してください</p>
+    <div class="field">
+      <label>パスワード</label>
+      <input type="password" id="passwordInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()" />
+    </div>
+    <div class="login-error" id="loginError">パスワードが違います</div>
+    <button class="btn btn-primary btn-full" style="margin-top:1rem" onclick="login()" id="loginBtn">
+      ログイン
+    </button>
+  </div>
+</div>
+
+<!-- ====== 管理画面 ====== -->
+<div id="adminScreen">
+  <header class="admin-header">
+    <div class="admin-logo">SHOP ADMIN</div>
+    <div class="admin-nav">
+      <a href="index.html" target="_blank">← ショップを見る</a>
+      <button class="logout-btn" onclick="logout()">ログアウト</button>
+    </div>
+  </header>
+
+  <div class="admin-content">
+
+    <!-- 統計 -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-label">TOTAL PRODUCTS</div>
+        <div class="stat-value" id="statTotal">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">IN STOCK</div>
+        <div class="stat-value" id="statInStock">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">OUT OF STOCK</div>
+        <div class="stat-value" id="statOutStock">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">CATEGORIES</div>
+        <div class="stat-value" id="statCats">—</div>
+      </div>
+    </div>
+
+    <!-- 商品追加フォーム -->
+    <div class="form-card">
+      <div class="section-header">
+        <div class="section-title">商品を追加</div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>商品名 *</label>
+          <input type="text" id="fName" placeholder="例: プレミアムコーヒー" />
+        </div>
+        <div class="field">
+          <label>価格 (円) *</label>
+          <input type="number" id="fPrice" placeholder="2500" min="0" />
+        </div>
+        <div class="field">
+          <label>カテゴリ</label>
+          <input type="text" id="fCategory" placeholder="例: 飲み物, 食品, 雑貨" />
+        </div>
+        <div class="field">
+          <label>在庫数</label>
+          <input type="number" id="fStock" placeholder="10" min="0" />
+        </div>
+        <div class="field full">
+          <label>商品説明</label>
+          <textarea id="fDesc" placeholder="商品の説明を入力してください..."></textarea>
+        </div>
+        <div class="field full">
+          <label>画像URL</label>
+          <input type="url" id="fImageUrl" placeholder="https://example.com/image.jpg" />
+        </div>
+      </div>
+      <button class="btn btn-success" onclick="createProduct()" id="createBtn">
+        ＋ 商品を追加
+      </button>
+    </div>
+
+    <!-- 商品一覧テーブル -->
+    <div class="section-header">
+      <div class="section-title">商品一覧</div>
+      <button class="btn btn-ghost" onclick="loadProducts()">
+        ↻ 更新
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>画像</th>
+            <th>商品名</th>
+            <th>カテゴリ</th>
+            <th>価格</th>
+            <th>在庫</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="productTableBody">
+          <tr><td colspan="6" class="loading-row"><span class="spinner"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 編集モーダル -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>商品を編集</h3>
+      <button class="btn btn-ghost" style="padding:0.3rem 0.7rem" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId" />
+      <div class="form-grid">
+        <div class="field">
+          <label>商品名 *</label>
+          <input type="text" id="editName" />
+        </div>
+        <div class="field">
+          <label>価格 (円) *</label>
+          <input type="number" id="editPrice" min="0" />
+        </div>
+        <div class="field">
+          <label>カテゴリ</label>
+          <input type="text" id="editCategory" />
+        </div>
+        <div class="field">
+          <label>在庫数</label>
+          <input type="number" id="editStock" min="0" />
+        </div>
+        <div class="field full">
+          <label>商品説明</label>
+          <textarea id="editDesc"></textarea>
+        </div>
+        <div class="field full">
+          <label>画像URL</label>
+          <input type="url" id="editImageUrl" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="updateProduct()" id="updateBtn">保存する</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // ========= 設定 =========
+  const API_BASE = 'https://shop-api.YOUR_SUBDOMAIN.workers.dev'; // ← WorkerのURLに変更
+
+  // ========= State =========
+  let adminToken = sessionStorage.getItem('adminToken') || '';
+  let products = [];
+
+  // ========= 起動 =========
+  window.addEventListener('DOMContentLoaded', () => {
+    if (adminToken) showAdminScreen();
+  });
+
+  // ========= ログイン =========
+  async function login() {
+    const password = document.getElementById('passwordInput').value;
+    if (!password) return;
+
+    const btn = document.getElementById('loginBtn');
+    btn.innerHTML = '<span class="spinner"></span>';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        adminToken = data.token;
+        sessionStorage.setItem('adminToken', adminToken);
+        document.getElementById('loginError').style.display = 'none';
+        showAdminScreen();
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    } catch {
+      showToast('サーバーに接続できません', 'error');
+    }
+
+    btn.innerHTML = 'ログイン';
+    btn.disabled = false;
+  }
+
+  function logout() {
+    adminToken = '';
+    sessionStorage.removeItem('adminToken');
+    document.getElementById('adminScreen').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('passwordInput').value = '';
+  }
+
+  function showAdminScreen() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminScreen').style.display = 'block';
+    loadProducts();
+  }
+
+  // ========= 商品読み込み =========
+  async function loadProducts() {
+    document.getElementById('productTableBody').innerHTML =
+      '<tr><td colspan="6" class="loading-row"><span class="spinner"></span></td></tr>';
+
+    try {
+      const res = await fetch(`${API_BASE}/api/products`);
+      const data = await res.json();
+      products = data.products || [];
+      renderTable();
+      updateStats();
+    } catch {
+      showToast('商品の読み込みに失敗しました', 'error');
+    }
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('productTableBody');
+    if (products.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:3rem;color:var(--text-muted)">商品がありません</td></tr>';
+      return;
+    }
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td>${p.imageUrl ? `<img class="td-img" src="${esc(p.imageUrl)}" alt="" onerror="this.style.opacity='0.3'" />` : '<div class="td-img" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem">🛍️</div>'}</td>
+        <td class="td-name">${esc(p.name)}</td>
+        <td class="td-cat">${esc(p.category || '—')}</td>
+        <td class="td-price">¥${Number(p.price).toLocaleString()}</td>
+        <td class="td-stock ${p.stock === 0 ? 'out' : ''}">${p.stock}</td>
+        <td>
+          <div class="td-actions">
+            <button class="btn btn-ghost" style="padding:0.3rem 0.7rem;font-size:0.72rem" onclick="openEditModal('${p.id}')">編集</button>
+            <button class="btn btn-danger" style="padding:0.3rem 0.7rem;font-size:0.72rem" onclick="deleteProduct('${p.id}', '${esc(p.name)}')">削除</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function updateStats() {
+    const inStock = products.filter(p => p.stock > 0).length;
+    const cats = new Set(products.map(p => p.category).filter(Boolean)).size;
+    document.getElementById('statTotal').textContent = products.length;
+    document.getElementById('statInStock').textContent = inStock;
+    document.getElementById('statOutStock').textContent = products.length - inStock;
+    document.getElementById('statCats').textContent = cats;
+  }
+
+  // ========= 商品追加 =========
+  async function createProduct() {
+    const name = document.getElementById('fName').value.trim();
+    const price = document.getElementById('fPrice').value;
+    if (!name || !price) { showToast('商品名と価格は必須です', 'error'); return; }
+
+    const btn = document.getElementById('createBtn');
+    btn.innerHTML = '<span class="spinner"></span> 追加中...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/products`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          name,
+          price: Number(price),
+          description: document.getElementById('fDesc').value,
+          category: document.getElementById('fCategory').value || 'その他',
+          imageUrl: document.getElementById('fImageUrl').value,
+          stock: Number(document.getElementById('fStock').value) || 0,
+        }),
+      });
+
+      if (res.status === 401) { logout(); return; }
+
+      const data = await res.json();
+      if (res.ok) {
+        showToast(`「${data.name}」を追加しました`, 'success');
+        clearForm();
+        loadProducts();
+      } else {
+        showToast(data.error || '追加に失敗しました', 'error');
+      }
+    } catch {
+      showToast('サーバーエラーが発生しました', 'error');
+    }
+
+    btn.innerHTML = '＋ 商品を追加';
+    btn.disabled = false;
+  }
+
+  function clearForm() {
+    ['fName','fPrice','fDesc','fCategory','fImageUrl','fStock'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  // ========= 商品編集 =========
+  function openEditModal(id) {
+    const p = products.find(p => p.id === id);
+    if (!p) return;
+    document.getElementById('editId').value = p.id;
+    document.getElementById('editName').value = p.name;
+    document.getElementById('editPrice').value = p.price;
+    document.getElementById('editCategory').value = p.category || '';
+    document.getElementById('editStock').value = p.stock;
+    document.getElementById('editDesc').value = p.description || '';
+    document.getElementById('editImageUrl').value = p.imageUrl || '';
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+  }
+
+  async function updateProduct() {
+    const id = document.getElementById('editId').value;
+    const name = document.getElementById('editName').value.trim();
+    const price = document.getElementById('editPrice').value;
+    if (!name || !price) { showToast('商品名と価格は必須です', 'error'); return; }
+
+    const btn = document.getElementById('updateBtn');
+    btn.innerHTML = '<span class="spinner"></span>';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/products/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          name,
+          price: Number(price),
+          description: document.getElementById('editDesc').value,
+          category: document.getElementById('editCategory').value || 'その他',
+          imageUrl: document.getElementById('editImageUrl').value,
+          stock: Number(document.getElementById('editStock').value) || 0,
+        }),
+      });
+
+      if (res.status === 401) { logout(); return; }
+      if (res.ok) {
+        showToast('商品を更新しました', 'success');
+        closeModal();
+        loadProducts();
+      } else {
+        const data = await res.json();
+        showToast(data.error || '更新に失敗しました', 'error');
+      }
+    } catch {
+      showToast('サーバーエラーが発生しました', 'error');
+    }
+
+    btn.innerHTML = '保存する';
+    btn.disabled = false;
+  }
+
+  // ========= 商品削除 =========
+  async function deleteProduct(id, name) {
+    if (!confirm(`「${name}」を削除しますか？この操作は取り消せません。`)) return;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/products/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${adminToken}` },
+      });
+      if (res.status === 401) { logout(); return; }
+      if (res.ok) {
+        showToast(`「${name}」を削除しました`, 'success');
+        loadProducts();
+      } else {
+        showToast('削除に失敗しました', 'error');
+      }
+    } catch {
+      showToast('サーバーエラーが発生しました', 'error');
+    }
+  }
+
+  // ========= Toast =========
+  function showToast(message, type = '') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast${type ? ' ' + type : ''}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+  }
+
+  // ========= Util =========
+  function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  // モーダル外クリックで閉じる
+  document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+</body>
+</html>
