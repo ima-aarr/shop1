@@ -27,7 +27,7 @@
       min-height: 100vh;
     }
 
-    /* ====== LOGIN ====== */
+
     #loginScreen {
       min-height: 100vh; display: flex;
       align-items: center; justify-content: center;
@@ -87,7 +87,7 @@
       display: none;
     }
 
-    /* ====== ADMIN LAYOUT ====== */
+  
     #adminScreen { display: none; min-height: 100vh; }
     .admin-header {
       position: sticky; top: 0; z-index: 50;
@@ -116,7 +116,7 @@
 
     .admin-content { padding: 2rem; max-width: 1200px; margin: 0 auto; }
 
-    /* ====== STATS ====== */
+  
     .stats-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
       gap: 1rem; margin-bottom: 2rem;
@@ -134,7 +134,7 @@
       font-size: 1.8rem; font-weight: 300; color: var(--accent);
     }
 
-    /* ====== ADD PRODUCT FORM ====== */
+ 
     .section-header {
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 1.5rem; padding-bottom: 1rem;
@@ -153,7 +153,6 @@
       padding: 1.5rem; margin-bottom: 2rem;
     }
 
-    /* ====== PRODUCT TABLE ====== */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; }
     th {
@@ -179,7 +178,7 @@
     .td-stock.out { color: var(--danger); }
     .td-actions { display: flex; gap: 0.5rem; white-space: nowrap; }
 
-    /* ====== MODAL ====== */
+  
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.8);
       z-index: 300; display: flex; align-items: center; justify-content: center;
@@ -207,7 +206,7 @@
       padding: 1rem 1.5rem; border-top: 1px solid var(--border);
     }
 
-    /* ====== TOAST ====== */
+
     .toast-container {
       position: fixed; bottom: 2rem; right: 2rem;
       z-index: 999; display: flex; flex-direction: column; gap: 0.5rem;
@@ -222,7 +221,7 @@
     .toast.success { border-left-color: var(--success); }
     @keyframes slideIn { from { opacity:0; transform: translateX(20px); } }
 
-    /* ====== SPINNER ====== */
+
     .spinner {
       display: inline-block; width: 16px; height: 16px;
       border: 2px solid rgba(255,255,255,0.3);
@@ -400,19 +399,19 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-  // ========= 設定 =========
+
   const API_BASE = 'https://shop-api.YOUR_SUBDOMAIN.workers.dev'; // ← WorkerのURLに変更
 
-  // ========= State =========
+
   let adminToken = sessionStorage.getItem('adminToken') || '';
   let products = [];
 
-  // ========= 起動 =========
+
   window.addEventListener('DOMContentLoaded', () => {
     if (adminToken) showAdminScreen();
   });
 
-  // ========= ログイン =========
+
   async function login() {
     const password = document.getElementById('passwordInput').value;
     if (!password) return;
@@ -459,7 +458,7 @@
     loadProducts();
   }
 
-  // ========= 商品読み込み =========
+
   async function loadProducts() {
     document.getElementById('productTableBody').innerHTML =
       '<tr><td colspan="6" class="loading-row"><span class="spinner"></span></td></tr>';
@@ -507,7 +506,7 @@
     document.getElementById('statCats').textContent = cats;
   }
 
-  // ========= 商品追加 =========
+
   async function createProduct() {
     const name = document.getElementById('fName').value.trim();
     const price = document.getElementById('fPrice').value;
@@ -558,7 +557,7 @@
     });
   }
 
-  // ========= 商品編集 =========
+
   function openEditModal(id) {
     const p = products.find(p => p.id === id);
     if (!p) return;
@@ -620,7 +619,7 @@
     btn.disabled = false;
   }
 
-  // ========= 商品削除 =========
+
   async function deleteProduct(id, name) {
     if (!confirm(`「${name}」を削除しますか？この操作は取り消せません。`)) return;
 
@@ -641,7 +640,7 @@
     }
   }
 
-  // ========= Toast =========
+
   function showToast(message, type = '') {
     const container = document.getElementById('toastContainer');
     const toast = document.createElement('div');
@@ -651,12 +650,12 @@
     setTimeout(() => toast.remove(), 3500);
   }
 
-  // ========= Util =========
+
   function esc(str) {
     return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
 
-  // モーダル外クリックで閉じる
+
   document.getElementById('editModal').addEventListener('click', function(e) {
     if (e.target === this) closeModal();
   });
